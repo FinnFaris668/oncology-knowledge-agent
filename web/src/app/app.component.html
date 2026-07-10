@@ -1,0 +1,39 @@
+<div class="shell">
+  <header>
+    <div>
+      <p class="brand">OncologyAgent</p>
+      <h1>NG12 knowledge console</h1>
+      <p class="lede">Azure AI risk narratives with Workday clinician directory — no paid keys required.</p>
+    </div>
+    <p class="status" [attr.data-on]="apiOnline()">{{ apiOnline() === true ? 'API connected' : apiOnline() === false ? 'API offline' : 'Checking…' }}</p>
+  </header>
+  @if (error()) { <div class="alert">{{ error() }}</div> }
+  <main class="grid">
+    <section class="panel">
+      <h2>Patients</h2>
+      <label>Case
+        <select [(ngModel)]="selectedId">
+          @for (p of patients; track p.patientId) { <option [value]="p.patientId">{{ p.displayName }} ({{ p.riskBand }})</option> }
+        </select>
+      </label>
+      <button class="btn" (click)="assess()" [disabled]="busy()">Run assessment</button>
+      <h3>Clinicians (Workday)</h3>
+      <ul>@for (c of clinicians; track c.workerId) { <li><strong>{{ c.fullName }}</strong> · {{ c.title }}</li> }</ul>
+    </section>
+    <section class="panel grow">
+      <h2>Assessment</h2>
+      @if (!assessment) { <p class="empty">Select a patient and run an assessment.</p> }
+      @else {
+        <p class="meta">{{ assessment.displayName }} · {{ assessment.riskBand }} · {{ assessment.provider }}</p>
+        <p>{{ assessment.narrative }}</p>
+        <small>{{ assessment.citations?.join(' · ') }}</small>
+      }
+      <h2>Knowledge chat</h2>
+      <label>Question <textarea rows="3" [(ngModel)]="message"></textarea></label>
+      <button class="btn" (click)="ask()" [disabled]="busy()">Ask</button>
+      @if (chat) {
+        <article class="reply"><p>{{ chat.answer }}</p><small>{{ chat.citations?.join(' · ') }}</small></article>
+      }
+    </section>
+  </main>
+</div>
